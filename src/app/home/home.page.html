@@ -1,20 +1,66 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="home-content">
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="header-section">
+    <div class="user-greeting">
+      <div class="text">
+        <p class="greeting">Hola, <span>Leidy</span> 👋</p>
+        <p class="question">¿Qué quieres cocinar hoy?</p>
+      </div>
+      <div class="avatar" routerLink="/profile">
+        <img
+          src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80"
+          alt="Avatar">
+      </div>
+    </div>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+    <div class="search-container">
+      <ion-searchbar placeholder="Buscar recetas..." class="custom-searchbar"></ion-searchbar>
+      <ion-button class="filter-btn">
+        <ion-icon name="options-outline"></ion-icon>
+      </ion-button>
+    </div>
   </div>
+
+  <div class="categories-section">
+    <div class="category-item" *ngFor="let cat of categories" [class.active]="cat.active"
+      (click)="selectCategory(cat.id)">
+      <div class="icon-box">
+        <ion-icon [name]="cat.icon"></ion-icon>
+      </div>
+      <span>{{ cat.name }}</span>
+    </div>
+  </div>
+
+  <div class="recipes-section">
+    <div class="section-header">
+      <h2>Populares</h2>
+      <a href="#">Ver todo</a>
+    </div>
+
+    <div class="recipe-grid">
+      <div class="recipe-card premium-card" *ngFor="let recipe of recipes" (click)="openRecipe(recipe.id)">
+        <div class="image-container">
+          <img [src]="recipe.image" [alt]="recipe.title">
+          <div class="rating-badge">
+            <ion-icon name="star"></ion-icon>
+            <span>{{ recipe.rating }}</span>
+          </div>
+          <div class="fav-btn">
+            <ion-icon name="heart-outline"></ion-icon>
+          </div>
+        </div>
+        <div class="card-content">
+          <h3>{{ recipe.title }}</h3>
+          <p class="author">Por {{ recipe.author }}</p>
+          <div class="meta-info">
+            <div class="time">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>{{ recipe.time }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </ion-content>

@@ -1,27 +1,274 @@
-#container {
-  text-align: center;
-
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+.home-content {
+  --background: #121212;
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
+.header-section {
+  padding: 1.5rem 1.5rem 0 1.5rem;
+  background: #1e1e1e;
+  /* Dark card background */
+  padding-bottom: 1.5rem;
+  border-bottom-left-radius: 32px;
+  border-bottom-right-radius: 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+
+  .user-greeting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+
+    .text {
+      .greeting {
+        font-size: 1.1rem;
+        color: #b0bec5;
+        /* Light grey for subtitle */
+        margin: 0;
+
+        span {
+          color: var(--ion-color-primary);
+          font-weight: 600;
+        }
+      }
+
+      .question {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #ffffff;
+        /* White for main text */
+        margin: 0.4rem 0 0 0;
+        line-height: 1.2;
+      }
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--ion-color-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+  }
+
+  .search-container {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+
+    .custom-searchbar {
+      --background: #2c2c2c;
+      /* Darker input background */
+      --color: #ffffff;
+      --placeholder-color: #9e9e9e;
+      --icon-color: #9e9e9e;
+      --border-radius: 16px;
+      --box-shadow: none;
+      padding: 0;
+      flex: 1;
+    }
+
+    .filter-btn {
+      --background: var(--ion-color-primary);
+      --color: #000000;
+      /* Contrast text on orange */
+      --border-radius: 16px;
+      --padding-start: 0;
+      --padding-end: 0;
+      width: 50px;
+      height: 50px;
+      margin: 0;
+      --box-shadow: 0 4px 12px rgba(255, 112, 67, 0.3);
+
+      ion-icon {
+        font-size: 1.4rem;
+      }
+    }
+  }
 }
 
-#container p {
-  font-size: 16px;
-  line-height: 22px;
+.categories-section {
+  display: flex;
+  overflow-x: auto;
+  padding: 2rem 1.5rem;
+  gap: 1.2rem;
+  scrollbar-width: none;
 
-  color: #8c8c8c;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
-  margin: 0;
+  .category-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 76px;
+    opacity: 0.7;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.active {
+      opacity: 1;
+      transform: translateY(-4px);
+
+      .icon-box {
+        background: var(--ion-color-primary);
+        color: #000000;
+        box-shadow: 0 8px 20px rgba(255, 112, 67, 0.4);
+      }
+
+      span {
+        color: var(--ion-color-primary);
+        font-weight: 600;
+      }
+    }
+
+    .icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    span {
+      font-size: 0.85rem;
+      color: #b0bec5;
+      font-weight: 500;
+    }
+  }
 }
 
-#container a {
-  text-decoration: none;
+.recipes-section {
+  padding: 0 1.5rem 2rem 1.5rem;
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    a {
+      color: var(--ion-color-primary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+  }
+
+  .recipe-grid {
+    display: flex;
+    flex-direction: column;
+    /* Changed to list for better visibility on mobile */
+    gap: 1.5rem;
+
+    .recipe-card {
+      background: #1e1e1e;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+      .image-container {
+        position: relative;
+        height: 200px;
+        /* Taller images */
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .rating-badge {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          background: rgba(30, 30, 30, 0.8);
+          backdrop-filter: blur(8px);
+          padding: 6px 10px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #ffffff;
+
+          ion-icon {
+            color: var(--ion-color-warning);
+            font-size: 1rem;
+          }
+        }
+
+        .fav-btn {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          background: rgba(255, 255, 255, 0.9);
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #ff4961;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+      }
+
+      .card-content {
+        padding: 1.2rem;
+
+        h3 {
+          margin: 0 0 0.5rem 0;
+          font-size: 1.2rem;
+          font-weight: 700;
+          color: #ffffff;
+        }
+
+        .author {
+          margin: 0 0 1rem 0;
+          font-size: 0.9rem;
+          color: #b0bec5;
+        }
+
+        .meta-info {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+
+          .time {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            color: #b0bec5;
+
+            ion-icon {
+              font-size: 1rem;
+              color: var(--ion-color-primary);
+            }
+          }
+        }
+      }
+    }
+  }
 }
