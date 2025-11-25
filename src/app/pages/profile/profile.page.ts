@@ -1,5 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { NavController } from '@ionic/angular';
+import { FavoritesMockService } from 'src/app/services/favorites-mock.service';
+import { RecipeService } from 'src/app/services/recipe.service';
+import { Meal } from 'src/app/interfaces';
+import { forkJoin } from 'rxjs';
+import { AuthMockService } from 'src/app/services/auth-mock.service';
 
 @Component({
   selector: 'app-profile',
@@ -9,46 +15,71 @@ import { NavController } from '@ionic/angular';
 })
 export class ProfilePage implements OnInit {
 
-  user = {
-    name: 'Leidy Herrera',
-    username: '@leidychef',
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    bio: 'Amante de la cocina y los postres. Siempre experimentando con nuevos sabores.',
-    stats: {
-      recipes: 24,
-      followers: '1.2k',
-      following: 150
-    }
-  };
+  user: any = null;
+  favoriteRecipes: Meal[] = [];
+  loading = true;
 
-  favoriteRecipes = [
-    {
-      id: 1,
-      title: 'Pancakes de Arándanos',
-      image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      rating: 4.8
-    },
-    {
-      id: 3,
-      title: 'Ensalada César',
-      image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      rating: 4.2
-    },
-    {
-      id: 5,
-      title: 'Smoothie Verde',
-      image: 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      rating: 4.6
-    }
-  ];
-
-  constructor(private navCtrl: NavController) { }
+  constructor(
+    private navCtrl: NavController,
+    private router: Router,
+    private authService: AuthMockService,
+    private favoritesService: FavoritesMockService,
+    private recipeService: RecipeService
+  ) { }
 
   ngOnInit() {
+    // Get user from auth service
+    this.authService.currentUser$.subscribe(user => {
+      this.user = user;
+    });
+
+    this.loadFavorites();
+  }
+
+  ionViewWillEnter() {
+    this.loadFavorites();
+  }
+
+  loadFavorites() {
+    this.loading = true;
+    const favoriteIds = this.favoritesService.getFavorites();
+
+    if (favoriteIds.length === 0) {
+      this.favoriteRecipes = [];
+      this.loading = false;
+      return;
+    }
+
+    // Fetch only first 6 for profile preview
+    const requests = favoriteIds.slice(0, 6).map(id => this.recipeService.getMealById(id));
+
+    forkJoin(requests).subscribe({
+      next: (meals) => {
+        this.favoriteRecipes = meals.filter(m => m !== null) as Meal[];
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error loading favorites:', err);
+        this.loading = false;
+      }
+    });
   }
 
   goBack() {
     this.navCtrl.back();
+  }
+
+  openRecipe(id: string) {
+    this.router.navigate(['/recipe-detail'], { queryParams: { id } });
+  }
+
+  goToFavorites() {
+    this.router.navigate(['/recipes/tabs/favorites']);
+  }
+
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/auth']);
   }
 
 }

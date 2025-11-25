@@ -34,7 +34,7 @@ export class LoginPage implements OnInit {
     this.authService.login(this.email.trim(), this.password.trim()).subscribe({
       next: () => {
         loading.dismiss();
-        this.router.navigate(['/home']);
+        this.router.navigate(['/recipes']);
       },
       error: async (err) => {
         loading.dismiss();

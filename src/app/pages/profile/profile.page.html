@@ -12,51 +12,76 @@
 
     <div class="user-info">
       <div class="avatar-container">
-        <img [src]="user.image" alt="Avatar">
+        <img [src]="user?.photoUrl || 'https://ionicframework.com/docs/img/demos/avatar.svg'" alt="Avatar">
         <div class="edit-badge">
           <ion-icon name="camera"></ion-icon>
         </div>
       </div>
-      <h2>{{ user.name }}</h2>
-      <p class="username">{{ user.username }}</p>
-      <p class="bio">{{ user.bio }}</p>
+      <h2>{{ user?.name || 'Usuario' }}</h2>
+      <p class="username">{{ user?.email || '@usuario' }}</p>
+      <p class="bio">Amante de la cocina y los postres. Siempre experimentando con nuevos sabores.</p>
     </div>
 
     <div class="stats-row">
       <div class="stat-item">
-        <span class="value">{{ user.stats.recipes }}</span>
+        <span class="value">{{ favoriteRecipes.length }}</span>
         <span class="label">Recetas</span>
       </div>
       <div class="divider"></div>
       <div class="stat-item">
-        <span class="value">{{ user.stats.followers }}</span>
+        <span class="value">1.2k</span>
         <span class="label">Seguidores</span>
       </div>
       <div class="divider"></div>
       <div class="stat-item">
-        <span class="value">{{ user.stats.following }}</span>
+        <span class="value">150</span>
         <span class="label">Seguidos</span>
       </div>
+    </div>
+
+    <div class="action-buttons">
+      <ion-button expand="block" color="primary">
+        Editar Perfil
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="danger" (click)="logout()">
+        Cerrar Sesión
+      </ion-button>
     </div>
   </div>
 
   <div class="content-section">
     <div class="section-title">
       <h3>Favoritos</h3>
-      <span>Ver todo</span>
+      <span (click)="goToFavorites()">Ver todo</span>
     </div>
 
-    <div class="favorites-grid">
-      <div class="fav-card premium-card" *ngFor="let recipe of favoriteRecipes">
-        <img [src]="recipe.image" [alt]="recipe.title">
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-grid">
+      <ion-skeleton-text animated style="width: 100%; height: 180px; border-radius: 20px;"
+        *ngFor="let i of [1,2,3,4]"></ion-skeleton-text>
+    </div>
+
+    <!-- Favorites grid -->
+    <div *ngIf="!loading && favoriteRecipes.length > 0" class="favorites-grid">
+      <div class="fav-card" *ngFor="let recipe of favoriteRecipes" (click)="openRecipe(recipe.idMeal)">
+        <img [src]="recipe.strMealThumb" [alt]="recipe.strMeal" loading="lazy">
         <div class="card-overlay">
-          <span class="title">{{ recipe.title }}</span>
+          <span class="title">{{ recipe.strMeal }}</span>
           <div class="rating">
             <ion-icon name="star"></ion-icon>
-            <span>{{ recipe.rating }}</span>
+            <span>4.5</span>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && favoriteRecipes.length === 0" class="empty-favorites">
+      <ion-icon name="heart-outline"></ion-icon>
+      <p>No tienes favoritos aún</p>
+      <ion-button routerLink="/recipes/tabs/home" size="small">
+        Explorar Recetas
+      </ion-button>
     </div>
   </div>
 

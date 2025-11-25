@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { RecipeService } from '../services/recipe.service';
+import { FavoritesMockService } from '../services/favorites-mock.service';
+import { Meal, Category } from '../interfaces';
+import { ActionSheetController } from '@ionic/angular';
 
 @Component({
   selector: 'app-home',
@@ -7,64 +11,136 @@ import { Router } from '@angular/router';
   styleUrls: ['home.page.scss'],
   standalone: false
 })
-export class HomePage {
+export class HomePage implements OnInit {
 
-  categories = [
-    { id: 1, name: 'Desayuno', icon: 'cafe-outline', active: true },
-    { id: 2, name: 'Almuerzo', icon: 'restaurant-outline', active: false },
-    { id: 3, name: 'Cena', icon: 'moon-outline', active: false },
-    { id: 4, name: 'Postres', icon: 'ice-cream-outline', active: false },
-    { id: 5, name: 'Bebidas', icon: 'wine-outline', active: false },
-  ];
+  popularRecipes: Meal[] = [];
+  allRecipes: Meal[] = [];
+  filteredRecipes: Meal[] = [];
+  categories: Category[] = [];
+  selectedCategory: string = '';
+  searchQuery = '';
+  loading = true;
+  favoriteIds: string[] = [];
 
-  recipes = [
-    {
-      id: 1,
-      title: 'Pancakes de Arándanos',
-      time: '20 min',
-      rating: 4.8,
-      image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      author: 'Chef Ana',
-      category: 'Desayuno'
-    },
-    {
-      id: 2,
-      title: 'Pasta Carbonara',
-      time: '30 min',
-      rating: 4.5,
-      image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      author: 'Mario Rossi',
-      category: 'Almuerzo'
-    },
-    {
-      id: 3,
-      title: 'Ensalada César',
-      time: '15 min',
-      rating: 4.2,
-      image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      author: 'Green Life',
-      category: 'Cena'
-    },
-    {
-      id: 4,
-      title: 'Tarta de Queso',
-      time: '45 min',
-      rating: 4.9,
-      image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-      author: 'Sweet Tooth',
-      category: 'Postres'
-    }
-  ];
+  constructor(
+    private router: Router,
+    private recipeService: RecipeService,
+    private favoritesService: FavoritesMockService,
+    private actionSheetCtrl: ActionSheetController
+  ) { }
 
-  constructor(private router: Router) { }
+  ngOnInit() {
+    this.loadRecipes();
+    this.loadCategories();
 
-  selectCategory(id: number) {
-    this.categories.forEach(c => c.active = c.id === id);
-    // Filter logic would go here
+    // Subscribe to favorites changes
+    this.favoritesService.favorites$.subscribe(favorites => {
+      this.favoriteIds = favorites;
+    });
   }
 
-  openRecipe(id: number) {
-    this.router.navigate(['/recipe-detail']);
+  ionViewWillEnter() {
+    // Refresh favorites when entering the page
+    this.favoriteIds = this.favoritesService.getFavorites();
+  }
+
+  loadRecipes() {
+    this.loading = true;
+    this.recipeService.getPopularMeals().subscribe({
+      next: (meals) => {
+        this.allRecipes = meals || [];
+        // Take first 10 for popular section
+        this.popularRecipes = this.allRecipes.slice(0, 10);
+        // Rest for main list
+        this.filteredRecipes = this.allRecipes.slice(10, 30);
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error loading recipes:', err);
+        this.loading = false;
+      }
+    });
+  }
+
+  loadCategories() {
+    this.recipeService.getCategories().subscribe({
+      next: (categories) => {
+        this.categories = categories || [];
+      },
+      error: (err) => {
+        console.error('Error loading categories:', err);
+      }
+    });
+  }
+
+  async showFilterOptions() {
+    const buttons = this.categories.slice(0, 10).map(cat => ({
+      text: cat.strCategory,
+      handler: () => {
+        this.filterByCategory(cat.strCategory);
+      }
+    }));
+
+    buttons.unshift({
+      text: 'Todas',
+      handler: () => {
+        this.filterByCategory('');
+      }
+    });
+
+    buttons.push({
+      text: 'Cancelar',
+      handler: () => { }
+    });
+
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: 'Filtrar por Categoría',
+      buttons: buttons
+    });
+
+    await actionSheet.present();
+  }
+
+  filterByCategory(category: string) {
+    this.selectedCategory = category;
+    if (category === '') {
+      this.filteredRecipes = this.allRecipes.slice(10, 30);
+    } else {
+      this.filteredRecipes = this.allRecipes.filter(recipe =>
+        recipe.strCategory === category
+      );
+    }
+  }
+
+  onSearch(event: any) {
+    const query = event.target.value?.toLowerCase() || '';
+    this.searchQuery = query;
+
+    if (query.trim() === '') {
+      this.filteredRecipes = this.allRecipes.slice(10, 30);
+    } else {
+      this.recipeService.searchMeals(query).subscribe({
+        next: (meals) => {
+          this.filteredRecipes = meals || [];
+        },
+        error: (err) => {
+          console.error('Error searching:', err);
+        }
+      });
+    }
+  }
+
+  openRecipe(id: string) {
+    this.router.navigate(['/recipe-detail'], { queryParams: { id } });
+  }
+
+  isFavorite(id: string): boolean {
+    return this.favoriteIds.includes(id);
+  }
+
+  toggleFavorite(id: string, event: Event) {
+    event.stopPropagation();
+    this.favoritesService.toggleFavorite(id);
   }
 
 }

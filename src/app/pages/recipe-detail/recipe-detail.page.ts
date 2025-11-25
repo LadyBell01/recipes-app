@@ -1,5 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular';
+import { RecipeService } from 'src/app/services/recipe.service';
+import { FavoritesMockService } from 'src/app/services/favorites-mock.service';
+import { Meal } from 'src/app/interfaces';
 
 @Component({
   selector: 'app-recipe-detail',
@@ -9,42 +13,65 @@ import { NavController } from '@ionic/angular';
 })
 export class RecipeDetailPage implements OnInit {
 
-  recipe = {
-    title: 'Pancakes de Arándanos',
-    description: 'Esponjosos pancakes rellenos de arándanos frescos, perfectos para un desayuno especial.',
-    image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-    time: '20 min',
-    difficulty: 'Fácil',
-    calories: '320 kcal',
-    rating: 4.8,
-    reviews: 124,
-    author: 'Chef Ana',
-    authorImage: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80',
-    ingredients: [
-      { name: 'Harina de trigo', amount: '1 taza' },
-      { name: 'Leche', amount: '3/4 taza' },
-      { name: 'Huevo', amount: '1 unidad' },
-      { name: 'Azúcar', amount: '2 cdas' },
-      { name: 'Polvo de hornear', amount: '1 cdita' },
-      { name: 'Arándanos frescos', amount: '1/2 taza' },
-      { name: 'Mantequilla derretida', amount: '2 cdas' }
-    ],
-    steps: [
-      'En un bol grande, mezcla la harina, el azúcar, el polvo de hornear y una pizca de sal.',
-      'En otro bol, bate el huevo con la leche y la mantequilla derretida.',
-      'Vierte los ingredientes líquidos sobre los secos y mezcla hasta que se integren (no mezcles demasiado).',
-      'Incorpora suavemente los arándanos a la masa.',
-      'Calienta una sartén antiadherente a fuego medio y engrasa ligeramente.',
-      'Vierte porciones de masa en la sartén y cocina hasta que aparezcan burbujas en la superficie.',
-      'Voltea y cocina por el otro lado hasta que estén dorados. Sirve caliente con miel o jarabe.'
-    ]
-  };
-
+  recipe: Meal | null = null;
+  ingredients: { name: string; measure: string }[] = [];
+  instructions: string[] = [];
+  loading = true;
   isFavorite = false;
 
-  constructor(private navCtrl: NavController) { }
+  constructor(
+    private route: ActivatedRoute,
+    private navCtrl: NavController,
+    private recipeService: RecipeService,
+    private favoritesService: FavoritesMockService
+  ) { }
 
   ngOnInit() {
+    const id = this.route.snapshot.queryParamMap.get('id');
+    if (id) {
+      this.loadRecipe(id);
+      this.isFavorite = this.favoritesService.isFavorite(id);
+    }
+  }
+
+  loadRecipe(id: string) {
+    this.loading = true;
+    this.recipeService.getMealById(id).subscribe({
+      next: (meal) => {
+        this.recipe = meal;
+        if (meal) {
+          this.parseIngredients(meal);
+          this.parseInstructions(meal.strInstructions || '');
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error loading recipe:', err);
+        this.loading = false;
+      }
+    });
+  }
+
+  parseIngredients(meal: Meal) {
+    this.ingredients = [];
+    for (let i = 1; i <= 20; i++) {
+      const ingredient = (meal as any)[`strIngredient${i}`];
+      const measure = (meal as any)[`strMeasure${i}`];
+      if (ingredient && ingredient.trim()) {
+        this.ingredients.push({
+          name: ingredient,
+          measure: measure || ''
+        });
+      }
+    }
+  }
+
+  parseInstructions(text: string) {
+    // Split by newlines or periods for steps
+    this.instructions = text
+      .split(/\r?\n/)
+      .filter(step => step.trim().length > 0)
+      .map(step => step.trim());
   }
 
   goBack() {
@@ -52,7 +79,10 @@ export class RecipeDetailPage implements OnInit {
   }
 
   toggleFavorite() {
-    this.isFavorite = !this.isFavorite;
+    if (this.recipe) {
+      this.favoritesService.toggleFavorite(this.recipe.idMeal);
+      this.isFavorite = !this.isFavorite;
+    }
   }
 
 }
